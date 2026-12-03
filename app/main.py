@@ -40,6 +40,7 @@ settings.init(DATA / "settings.json", DEFAULTS)
 tempdir.init(DATA / "tmp")
 winsetup.init(name="Košnica Laser", launcher="KosnicaLaser.pyw", icon="assets/kosnica_laser.ico")
 update.init(APP_DIR, version_file="app/version.py", launcher="KosnicaLaser.pyw")
+selfupdate.init("MirkoRudic/kosnica-laser", "KosnicaLaser")
 applog.auto_trim(500)
 selfupdate.clean(DATA / "updates")
 IMAGES_DIR = DATA / "images"
@@ -233,7 +234,7 @@ def export(body: dict = Body(...)):
     raw, built = _rd_bytes(body["job"])
     s = settings.load()
     if winsetup.WIN:
-        path = winsetup.ask_save(f"{name}.rd", s.get("last_dir") or str(Path.home()), [("Ruida", "*.rd")])
+        path = winsetup.ask_save(str(Path(s.get("last_dir") or Path.home()) / f"{name}.rd"), [("Ruida (*.rd)", "*.rd")], "rd")
         if not path:
             return {"ok": False, "cancelled": True}
         path = Path(path)

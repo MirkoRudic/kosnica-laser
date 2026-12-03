@@ -31,6 +31,9 @@ import applog
 
 applog.setup(DATA / "logs", "kosnica_laser")
 log = applog.get("launcher")
+import winsetup
+
+winsetup.init(name="Košnica Laser", launcher="KosnicaLaser.pyw", icon="assets/kosnica_laser.ico")
 
 
 def health():
@@ -271,24 +274,17 @@ def stop_old():
 
 
 def refresh_windows_setup():
-    """Every start: registration and shortcuts point to the current KosnicaLaser.exe and icon (P1)."""
+    """Every start: exe with icon, registration, desktop shortcut point to this folder (P1)."""
     try:
-        import winsetup
-        if winsetup.WIN:
-            winsetup.register()
-            if not winsetup.INSTALLED:   # the installer owns the shortcuts of an installed copy
-                winsetup.desktop_shortcut()
-            if winsetup.autostart_enabled():
-                winsetup.set_autostart(True)
+        winsetup.refresh()
     except Exception:
         log.exception("windows setup refresh")
 
 
 def install():
     import tempdir
-    import winsetup
     tempdir.init(DATA / "tmp")
-    winsetup.install()
+    winsetup.refresh()
     log.info("installed")
 
 
