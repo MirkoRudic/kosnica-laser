@@ -1,7 +1,7 @@
-"""Ruida .rd files (RDWorks V8 format, MBL GS1410C) - write and read.
+"""VAJB rd 1.0 (copy of vajb-osnova moduli/laser/rd.py) - Ruida .rd files (RDWorks V8 format, MBL GS1410C) - write and read.
 
 Writer: built from the structure of T2SRCE.rd made by RDWorks for this machine (vajb-osnova moduli/laser/rdpis.py,
-3.12.2026). The machine reads and runs RDB.rd and A4PECAT2.rd written this way. tests/test_rd.py checks byte by byte
+3.12.2026). The machine reads and runs RDB.rd and A4PECAT2.rd written this way. tests/test_core.py checks byte by byte
 that write() gives the same file as rdpis.napravi() for the proven case (one engraving + one cut layer).
 
 Coordinates in the file: mm, x to the right, y down, origin (0, 0). The caller decides the mirror (job.py).
