@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="sr" data-theme="dark" writingsuggestions="false">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Košnica Laser</title>
+<link rel="icon" href="/logo.png">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-open" viewBox="0 0 24 24"><path d="M5 19l2.757 -7.351a1 1 0 0 1 .936 -.649h12.307a1 1 0 0 1 .986 1.164l-.996 5.211a2 2 0 0 1 -1.964 1.625h-14.026a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14l-4 -4l4 -4"/><path d="M5 10h11a4 4 0 1 1 0 8h-1"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 14l4 -4l-4 -4"/><path d="M19 10h-11a4 4 0 1 0 0 8h1"/></symbol>
+  <symbol id="i-set" viewBox="0 0 24 24"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z"/><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M7 6a7.75 7.75 0 1 0 10 0"/><path d="M12 4l0 8"/></symbol>
+  <symbol id="i-export" viewBox="0 0 24 24"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M11.5 21h-4.5a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v5m-5 6h7m-3 -3l3 3l-3 3"/></symbol>
+  <symbol id="i-photo" viewBox="0 0 24 24"><path d="M15 8h.01"/><path d="M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12z"/><path d="M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5"/><path d="M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M4 20l3 0"/><path d="M14 20l7 0"/><path d="M6.9 15l6.9 0"/><path d="M10.2 6.3l5.8 13.7"/><path d="M5 20l6 -16l2 0l7 16"/></symbol>
+  <symbol id="i-rect" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z"/></symbol>
+  <symbol id="i-circle" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828"/><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87"/><path d="M3 3l18 18"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6l6 -6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5l10 -10"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 9v4"/><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z"/><path d="M12 16h.01"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7l16 0"/><path d="M10 11l0 6"/><path d="M14 11l0 6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6l11 0"/><path d="M9 12l11 0"/><path d="M9 18l11 0"/><path d="M5 6l0 .01"/><path d="M5 12l0 .01"/><path d="M5 18l0 .01"/></symbol>
+  <symbol id="i-heart-bolt" viewBox="0 0 24 24"><path d="M13.5 19.5l-1.5 1.5l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 0 1 8.003 5.996"/><path d="M19 16l-2 3h4l-2 3"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="top-l">
+    <button class="btn primary" id="bOpen"><svg class="icon"><use href="#i-open"/></svg>Otvori</button>
+    <button class="btn ib" id="bUndo" aria-label="Poništi"><svg class="icon"><use href="#i-undo"/></svg></button>
+    <button class="btn ib" id="bRedo" aria-label="Ponovi"><svg class="icon"><use href="#i-redo"/></svg></button>
+  </div>
+  <div class="seg" id="modes">
+    <button data-mode="dizajn" class="on">Dizajn</button>
+    <button data-mode="panel">Panel</button>
+  </div>
+  <div class="top-r">
+    <span class="machine">MBL GS1410C · Ruida</span>
+    <button class="btn primary" id="bExport"><svg class="icon"><use href="#i-export"/></svg>Izvezi</button>
+    <button class="btn ib" id="bSettings" aria-label="Podešavanja"><svg class="icon"><use href="#i-set"/></svg></button>
+    <button class="btn ib" id="bQuit" aria-label="Ugasi"><svg class="icon"><use href="#i-power"/></svg></button>
+  </div>
+</header>
+
+<main id="vDizajn" class="view">
+  <section class="card side-l">
+    <h4>Dodaj</h4>
+    <div class="add-grid">
+      <button class="add" id="aImage"><svg class="icon"><use href="#i-photo"/></svg>Slika</button>
+      <button class="add" id="aFile"><svg class="icon"><use href="#i-file"/></svg>SVG</button>
+      <button class="add" id="aText"><svg class="icon"><use href="#i-text"/></svg>Tekst</button>
+      <button class="add" id="aRect"><svg class="icon"><use href="#i-rect"/></svg>Pravougaonik</button>
+      <button class="add" id="aCircle"><svg class="icon"><use href="#i-circle"/></svg>Krug</button>
+    </div>
+    <div class="sep"></div>
+    <h4>Objekti</h4>
+    <div id="objList" class="obj-list scroll-box"></div>
+  </section>
+
+  <section class="card stage" id="stage">
+    <svg id="sheet" role="img" aria-label="Ploča materijala"></svg>
+  </section>
+
+  <section class="card side-r scroll-box">
+    <div id="props"></div>
+    <div class="sep"></div>
+    <h4>Slojevi</h4>
+    <div id="layerList"></div>
+    <div class="sep"></div>
+    <h4>Materijal</h4>
+    <div class="row"><span>Materijal</span><button class="btn sel" id="bMaterial"><span id="matName"></span><svg class="icon"><use href="#i-down"/></svg></button></div>
+    <div class="row"><span>Širina × visina</span><span class="pair"><input class="num" id="sheetW" inputmode="decimal" aria-label="Širina ploče"><input class="num" id="sheetH" inputmode="decimal" aria-label="Visina ploče"></span></div>
+    <div class="row"><label for="mirror">Ogledalo</label><input type="checkbox" id="mirror"></div>
+  </section>
+</main>
+
+<main id="vPanel" class="view" hidden>
+  <section class="panel-screen">
+    <div class="panel-top"><span id="pName"></span><span id="pSize"></span></div>
+    <canvas id="panelCanvas"></canvas>
+  </section>
+  <section class="card side-r">
+    <h4>Slojevi u fajlu</h4>
+    <div id="pLayers"></div>
+    <div class="sep"></div>
+    <label class="col">Ime fajla<span class="pair"><input id="fname" spellcheck="false" class="mono"><span class="muted small" id="fnLen"></span></span></label>
+    <button class="btn primary wide" id="bSave"><svg class="icon"><use href="#i-export"/></svg>Sačuvaj .rd</button>
+    <div class="muted small" id="pInfo"></div>
+  </section>
+</main>
+
+<footer class="bottom">
+  <div class="checks" id="checks"></div>
+  <span class="sign"><svg class="icon"><use href="#i-heart-bolt"/></svg>Napravljeno u Zajedničkoj zanatskoj radionici Ožiljak<svg class="icon"><use href="#i-heart-bolt"/></svg></span>
+  <span class="muted foot-r" id="footInfo"></span>
+</footer>
+
+<input type="file" id="fileImage" accept=".png,.jpg,.jpeg,.bmp,.webp,.gif,.tif,.tiff" hidden>
+<input type="file" id="fileSvg" accept=".svg" hidden>
+<input type="file" id="fileAny" accept=".png,.jpg,.jpeg,.bmp,.webp,.gif,.tif,.tiff,.svg" hidden>
+
+<script src="dialog.js"></script>
+<script src="settingsnav.js"></script>
+<script src="version.js"></script>
+<script src="appwindow.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

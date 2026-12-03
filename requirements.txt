@@ -1,0 +1,9 @@
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart>=0.0.9
+pillow>=10
+numpy>=1.26
+svgelements>=1.9
+pystray>=0.19
+pywin32>=306; sys_platform == "win32"
+pywebview>=5,<7; sys_platform == "win32"   # own window (WebView2), appwindow.py; Edge --app if it fails

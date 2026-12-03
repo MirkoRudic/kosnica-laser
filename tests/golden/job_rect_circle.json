@@ -1,0 +1,47 @@
+{
+ "sheet": {
+  "w": 100,
+  "h": 60
+ },
+ "mirror": true,
+ "layers": [
+  {
+   "id": "grav",
+   "mode": "fill",
+   "speed": 200,
+   "power": 50,
+   "interval": 0.5,
+   "color": "#e07b24",
+   "output": true
+  },
+  {
+   "id": "sec",
+   "mode": "cut",
+   "speed": 20,
+   "power": 50,
+   "color": "#e5484d",
+   "output": true
+  }
+ ],
+ "objects": [
+  {
+   "kind": "shape",
+   "shape": "rect",
+   "x": 10,
+   "y": 10,
+   "w": 40,
+   "h": 20,
+   "r": 0,
+   "layer": "grav"
+  },
+  {
+   "kind": "shape",
+   "shape": "circle",
+   "x": 60,
+   "y": 10,
+   "w": 30,
+   "h": 30,
+   "layer": "sec"
+  }
+ ]
+}

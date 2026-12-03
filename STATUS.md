@@ -1,0 +1,16 @@
+# STATUS — Košnica Laser
+
+**0.1.0 (4.12.2026)** — prva verzija, napravljena u oblaku, nije pokretana na Windows-u.
+
+Radi (testovi u oblaku): uvoz slike/SVG, tekst, oblici, slojevi, materijali, Prag/Dithering, Poništi/Ponovi, pregled panela iz `.rd`, izvoz `.rd` (isti bajtovi kao proveren pisač), Podešavanja, dnevnik.
+
+## Sledeće
+1. Instalirati na računaru u radionici (`git clone` u `Desktop\VAJB\kosnica-laser`, `Install Kosnica Laser.vbs`) i proći prozor, ikonicu, „Sačuvaj kao“.
+2. Probe na mašini: (a) tekst na šperu sa ogledalom isključenim — je li čitljiv; (b) fajl sa 4 sloja; (c) mala fotografija dithering-om; (d) samo sečenje.
+3. Vrednosti za šper (test kao Test 1 za gumu) → `app/materials.json`.
+4. PDF i DXF uvoz; šablon pečata (krug/pravougaonik + otisak + invertuj, margina 5, razmak 2, auto raspored).
+5. Relativne komande u `.rd` (manji fajl; dithering pravi mnogo kratkih linija).
+
+## Otvoreno
+- Ogledalo za drvo (vidi SPECIFICATION „Nije provereno“).
+- Licenca repoa (nije izabrana).

@@ -1,0 +1,12 @@
+[
+  {"id": "guma", "name": "Laserska guma 2,3 mm", "mirror": true, "tested": "3.12.2026, MBL GS1410C",
+   "layers": {"image": {"speed": 200, "power": 50, "interval": 0.08},
+              "fill":  {"speed": 200, "power": 50, "interval": 0.08},
+              "line":  {"speed": 20, "power": 15},
+              "cut":   {"speed": 20, "power": 50}}},
+  {"id": "sper3", "name": "Šper 3 mm", "mirror": false, "tested": "",
+   "layers": {"image": {"speed": null, "power": null, "interval": 0.1},
+              "fill":  {"speed": null, "power": null, "interval": 0.1},
+              "line":  {"speed": null, "power": null},
+              "cut":   {"speed": null, "power": null}}}
+]
