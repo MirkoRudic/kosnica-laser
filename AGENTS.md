@@ -23,10 +23,13 @@ Port **8803**, folder na računaru u radionici `Desktop\VAJB\kosnica-laser`, rep
 - Pillow `ImageDraw.polygon` boji i ivične piksele: pravougaonik 40 mm na 0,5 mm je imao 81 piksel umesto 80 (linija gravure 0,5 mm preko ivice). `_fill` zato sam računa preseke po sredini reda (par-nepar, rupe u slovima ostaju).
 - Obrisi više objekata u istom sloju se spajaju sa OR (XOR bi brisao preklapanje).
 - `tempdir` prazni `data/tmp` pri startu servera — test fajlovi ne smeju tamo (`tests/test.svg`).
+- `.rd` snaga je 14 bita: 150 % se tiho upiše kao 50 %, −10 % kao 90 % (QA 05.12). Opseg (snaga 0–100, brzina i razmak > 0) proveravaju polje (`valueOk`), `job.check_layer` i `rd.p14`/`rd.write` — sva tri puta ostaju.
+- Panel i Sačuvaj: `changed()` u režimu Panel ponovo pravi pregled; `exportRd` šalje `panelJob` (posao koji Panel pokazuje), nikad `S` posle izmene.
+- Brojevi iz polja samo kroz `parseNum` (par `formatNumber`, T3): „1.300“ = 1300, „0.08“ = 0,08.
 - Ime fajla do 8 znakova bez kvačica (panel; „File is not exist“ sa „č“ u putanji).
 
 ## Izuzeci od pravila
 - P8 (installer) još nije napravljen — app se za sada pokreće iz git kopije (`Install Kosnica Laser.vbs`).
 
 ## Testovi
-`python tests/test_core.py` (jezgro, zlatni fajl), `python tests/ui_test.py` (Playwright, svoj server: dodavanje, Poništi/Ponovi, Prag, prevlačenje, Panel, čuvanje, Podešavanja, dnevnik, Ugasi, osvežavanje, uzak prozor; slike u `data/ui_shots`).
+`python tests/test_core.py` (jezgro, zlatni fajl), `python tests/test_api.py` (server preko TestClient: opseg snage/brzine, materijali, Deinstaliraj, localguard, update, pokretač), `python tests/ui_qa_test.py` (Playwright: polje snage, Poništi na Panelu, brojevi „1.300“), `python tests/ui_test.py` (Playwright, svoj server: dodavanje, Poništi/Ponovi, Prag, prevlačenje, Panel, čuvanje, Podešavanja, dnevnik, Ugasi, osvežavanje, uzak prozor; slike u `data/ui_shots`).
