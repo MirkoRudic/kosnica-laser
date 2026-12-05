@@ -54,6 +54,8 @@ def a35(mm: float) -> bytes:
 
 
 def p14(pct: float) -> bytes:
+    if not 0 <= pct <= 100:                     # 14 bits would wrap: 150 % -> 50 %, -10 % -> 90 % (QA 05.12 L1)
+        raise ValueError(f"power out of range 0-100: {pct}")
     v = int(round(pct / 100 * 16383))
     return bytes([(v >> 7) & 0x7F, v & 0x7F])
 
@@ -72,6 +74,9 @@ def write(layers: list[dict]) -> bytes:
     pts = [p for s in layers for q in s["paths"] for p in q]
     if not pts:
         raise ValueError("empty job")
+    for s in layers:
+        if not s["speed"] > 0:                  # a35 would write a negative speed as a huge number
+            raise ValueError(f"speed must be above 0: {s['speed']}")
     X0 = min(p[0] for p in pts)
     Y0 = min(p[1] for p in pts)
     X1 = max(p[0] for p in pts)

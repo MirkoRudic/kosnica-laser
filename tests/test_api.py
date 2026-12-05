@@ -1,0 +1,63 @@
+"""Server tests without a browser (FastAPI TestClient): python tests/test_api.py  or  pytest tests/test_api.py"""
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "app"))
+from fastapi.testclient import TestClient
+
+import main
+
+C = TestClient(main.app, base_url="http://127.0.0.1")
+
+
+def _job(**layer):
+    L = {"id": "sec", "name": "Sečenje", "mode": "cut", "speed": 20, "power": 50, "color": "#e5484d", "output": True}
+    L.update(layer)
+    return {"sheet": {"w": 100, "h": 60}, "mirror": True, "layers": [L],
+            "objects": [{"kind": "shape", "shape": "rect", "x": 10, "y": 10, "w": 40, "h": 20, "r": 0, "layer": "sec"}]}
+
+
+def test_panel_refuses_power_out_of_range():
+    """QA 05.12 L1: 150 % came back from the .rd as 50 %, -10 % as 90 %, with status 200."""
+    for kw in ({"power": 150}, {"power": -10}, {"speed": -20}, {"speed": 0}):
+        for url in ("/api/panel", "/api/export"):
+            r = C.post(url, json={"job": _job(**kw), "name": "TEST"})
+            assert r.status_code == 400, (url, kw, r.status_code, r.text)
+            assert "Sečenje" in r.json()["error"] and ("snaga" in r.json()["error"] or "brzina" in r.json()["error"]), r.json()
+    r = C.post("/api/panel", json={"job": _job(power=100)})
+    assert r.status_code == 200 and r.json()["layers"][0]["power"] == 100
+
+
+def test_materials_out_of_range_become_empty():
+    """QA 05.12 L1: a value out of range in data/materials.json must not reach a layer (empty field = red check)."""
+    own = main.DATA / "materials.json"
+    old = own.read_bytes() if own.exists() else None
+    try:
+        own.write_text(json.dumps([{"id": "x", "name": "X", "layers": {
+            "image": {"speed": 100, "power": 150, "interval": 0.1}, "fill": {"speed": -5, "power": 40, "interval": -1},
+            "line": {"speed": 10, "power": 20}, "cut": {"speed": 10, "power": -10}}}]), encoding="utf-8")
+        m = [x for x in C.get("/api/materials").json()["materials"] if x["id"] == "x"][0]["layers"]
+        assert m["image"] == {"speed": 100, "power": None, "interval": 0.1}, m
+        assert m["fill"] == {"speed": None, "power": 40, "interval": None}, m
+        assert m["line"] == {"speed": 10, "power": 20} and m["cut"]["power"] is None, m
+    finally:
+        own.unlink(missing_ok=True)
+        if old is not None:
+            own.write_bytes(old)
+
+
+def test_builtin_materials_in_range():
+    for m in json.loads((ROOT / "app" / "materials.json").read_text(encoding="utf-8")):
+        for v in m["layers"].values():
+            assert v.get("power") is None or 0 <= v["power"] <= 100
+            assert v.get("speed") is None or v["speed"] > 0
+            assert v.get("interval") is None or v["interval"] > 0
+
+
+if __name__ == "__main__":
+    for k, fn in list(globals().items()):
+        if k.startswith("test_"):
+            fn()
+            print("ok", k)

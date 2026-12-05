@@ -110,6 +110,28 @@ def test_golden_job_file():
     assert f.read_bytes() == raw
 
 
+def _raises(fn, exc, word=""):
+    try:
+        fn()
+    except exc as e:
+        assert word in str(e), str(e)
+        return
+    assert False, f"no {exc.__name__}"
+
+
+def test_power_speed_out_of_range_refused():
+    """QA 05.12 L1: power 150 was written as 50, -10 as 90 (14-bit overflow), negative speed went into the file."""
+    for key, val in [("power", 150), ("power", -10), ("power", 100.5), ("speed", -20), ("speed", 0), ("power", None),
+                     ("interval", 0), ("interval", -0.1)]:
+        j = _job(); j["layers"][0][key] = val
+        _raises(lambda: job.build(j, {}), job.JobError, "Sloj")
+    j = _job(); j["layers"][0]["power"] = 100; j["layers"][1]["power"] = 0
+    job.build(j, {})                                            # the edges 0 and 100 are allowed
+    _raises(lambda: rd.p14(150), ValueError)                   # second guard: the writer never overflows
+    _raises(lambda: rd.p14(-10), ValueError)
+    _raises(lambda: rd.write([dict(mode="cut", speed=-20, power=50, color=(0, 0, 0), paths=[[(0, 0), (10, 0)]])]), ValueError)
+
+
 if __name__ == "__main__":
     for k, fn in list(globals().items()):
         if k.startswith("test_"):

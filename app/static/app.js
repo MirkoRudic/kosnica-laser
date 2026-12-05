@@ -51,7 +51,9 @@ function fresh(mat) {
   return { sheet: { w: 297, h: 210 }, material: m.id, mirror: !!m.mirror, fname: "POSAO1", objects: [],
     layers: LAYER_DEFS.map((d) => ({ ...d, output: true, ...pick(m.layers[d.mode]) })) };
 }
-const pick = (v) => ({ speed: v.speed ?? null, power: v.power ?? null, interval: v.interval ?? null });
+// power 0-100 %, speed and line interval above 0 (the server refuses the rest too: QA 05.12 L1)
+const valueOk = (key, v) => typeof v === "number" && isFinite(v) && (key === "power" ? v >= 0 && v <= 100 : v > 0);
+const pick = (v) => { const g = (k) => (valueOk(k, v[k]) ? v[k] : null); return { speed: g("speed"), power: g("power"), interval: g("interval") }; };
 const uid = () => Math.random().toString(36).slice(2, 10);
 const layerOf = (o) => S.layers.find((l) => l.id === o.layer) || S.layers[0];
 const cur = () => S.objects.find((o) => o.id === sel) || null;
@@ -314,9 +316,17 @@ function renderLayers() {
     const f = (key, label, dec) => {
       const lab = document.createElement("label"); lab.textContent = label;
       const i = document.createElement("input"); i.inputMode = "decimal"; i.value = L[key] === null ? "" : formatNumber(L[key], dec);
-      if (L[key] === null && used.has(L.id) && L.output) i.className = "miss";
+      if (!valueOk(key, L[key]) && used.has(L.id) && L.output) i.className = "miss";
       i.setAttribute("aria-label", `${L.name}: ${label}`);
-      i.onchange = () => { const v = parseDec(i.value); commit(); L[key] = v; changed(); };
+      i.onchange = async () => {
+        const v = parseDec(i.value);
+        if (v !== null && !valueOk(key, v)) {            // QA 05.12 L1: 150 % was written to the file as 50 %
+          i.value = L[key] === null ? "" : formatNumber(L[key], dec);
+          await vd.message(key === "power" ? "Snaga: od 0 do 100 %." : key === "speed" ? "Brzina mora biti veća od 0." : "Razmak linija mora biti veći od 0.");
+          return;
+        }
+        commit(); L[key] = v; changed();
+      };
       lab.appendChild(i); vals.appendChild(lab);
     };
     f("speed", "mm/s", 1); f("power", "%", 1);
@@ -339,7 +349,7 @@ function checks() {
   const inside = S.objects.every((o) => o.x >= -0.01 && o.y >= -0.01 && o.x + o.w <= S.sheet.w + 0.01 && o.y + o.h <= S.sheet.h + 0.01);
   if (S.objects.length) out.push([inside ? "ok" : "bad", inside ? "check" : "alert", inside ? "Na ploči" : "Izlazi van ploče"]);
   const used = S.layers.filter((L) => L.output && S.objects.some((o) => o.layer === L.id));
-  const missing = used.filter((L) => L.speed === null || L.power === null || ((L.mode === "image" || L.mode === "fill") && !L.interval));
+  const missing = used.filter((L) => !valueOk("speed", L.speed) || !valueOk("power", L.power) || ((L.mode === "image" || L.mode === "fill") && !valueOk("interval", L.interval)));
   if (used.length) out.push([missing.length ? "bad" : "ok", missing.length ? "alert" : "check", missing.length ? `Bez brzine/snage: ${missing.map((L) => L.name).join(", ")}` : "Brzina i snaga"]);
   if (used.length && used.every((L) => L.mode === "cut" || L.mode === "line")) out.push(["warn", "alert", "Samo sečenje: nije provereno na mašini"]);
   if (used.length > 2) out.push(["warn", "alert", "Više od 2 sloja: nije provereno na mašini"]);

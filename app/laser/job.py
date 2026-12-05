@@ -220,6 +220,29 @@ def _rgb(hexcolor: str):
     return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 
 
+def _num(v):
+    try:
+        return None if v is None or isinstance(v, bool) else float(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def layer_value_ok(key: str, v) -> bool:
+    """Power 0-100 %, speed and line interval above 0 (QA 05.12 L1: the .rd writer wraps 150 % to 50 %)."""
+    v = _num(v)
+    if v is None or v != v:
+        return False
+    return 0 <= v <= 100 if key == "power" else v > 0
+
+
+def check_layer(L: dict):
+    name = L.get("name") or L.get("id", "")
+    if not (layer_value_ok("power", L.get("power")) and layer_value_ok("speed", L.get("speed"))):
+        raise JobError(f"Sloj {name}: snaga mora biti 0–100 %, brzina veća od 0.")
+    if L["mode"] in ("image", "fill") and L.get("interval") is not None and not layer_value_ok("interval", L["interval"]):
+        raise JobError(f"Sloj {name}: razmak linija mora biti veći od 0.")
+
+
 def build(job: dict, images: dict) -> list:
     """Job -> rd layers (engraving first, then lines, then cuts: the order proven with RDB/A4PECAT2)."""
     W, H = float(job["sheet"]["w"]), float(job["sheet"]["h"])
@@ -230,6 +253,7 @@ def build(job: dict, images: dict) -> list:
         objs = [o for o in job["objects"] if o.get("layer") == L["id"]]
         if not objs:
             continue
+        check_layer(L)
         if L["mode"] in ("image", "fill"):
             step = float(L.get("interval") or 0.1)
             paths = scan_lines(engrave_mask(objs, W, H, step, images), step)

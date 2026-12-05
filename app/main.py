@@ -124,6 +124,17 @@ def health():
 
 # ---------- materials (F7: data/materials.json, filled from app/materials.json) ----------
 
+def _clean_material(m: dict) -> dict:
+    """A value out of range (power 0-100 %, speed and interval above 0) becomes empty: the field shows red and the
+    file is not made until a right value is typed (QA 05.12 L1: 150 % was written as 50 %)."""
+    for mode, vals in (m.get("layers") or {}).items():
+        for key in ("speed", "power", "interval"):
+            if vals.get(key) is not None and not lj.layer_value_ok(key, vals[key]):
+                log.warning("material %s, %s %s = %r out of range: left empty", m.get("id"), mode, key, vals[key])
+                vals[key] = None
+    return m
+
+
 def _materials() -> list:
     base = json.loads((APP / "materials.json").read_text(encoding="utf-8"))
     own = DATA / "materials.json"
@@ -131,10 +142,10 @@ def _materials() -> list:
         try:
             mine = json.loads(own.read_text(encoding="utf-8"))
             ids = {m["id"] for m in mine}
-            return mine + [m for m in base if m["id"] not in ids]
+            return [_clean_material(m) for m in mine + [m for m in base if m["id"] not in ids]]
         except Exception:
             log.exception("data/materials.json is not valid; using the built-in list")   # L6
-    return base
+    return [_clean_material(m) for m in base]
 
 
 @app.get("/api/materials")
