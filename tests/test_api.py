@@ -75,6 +75,14 @@ def test_uninstall_returns_200():
         main.winsetup.uninstall, main._stop = old_u, old_s
 
 
+def test_localguard_foreign_page():
+    """localguard 1.2 (F9): a foreign page is refused for GET too; our own page passes."""
+    assert C.get("/api/materials", headers={"sec-fetch-site": "cross-site"}).status_code == 403
+    assert C.get("/api/start", headers={"origin": "https://evil.example", "sec-fetch-site": "cross-site"}).status_code == 403
+    assert C.get("/api/materials", headers={"sec-fetch-site": "same-origin"}).status_code == 200
+    assert C.get("/health").status_code == 200
+
+
 if __name__ == "__main__":
     for k, fn in list(globals().items()):
         if k.startswith("test_"):
