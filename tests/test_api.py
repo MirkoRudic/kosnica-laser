@@ -56,6 +56,25 @@ def test_builtin_materials_in_range():
             assert v.get("interval") is None or v["interval"] > 0
 
 
+def test_uninstall_returns_200():
+    """QA 05.12 L12: shutdown() called directly got the Body() default object -> 500 after uninstall."""
+    calls = []
+    old_u, old_s = main.winsetup.uninstall, main._stop
+    main.winsetup.uninstall = lambda: "dev"
+    main._stop = lambda keep: calls.append(keep)
+    try:
+        r = C.post("/api/uninstall", json={})
+        assert r.status_code == 200 and r.json()["ok"], (r.status_code, r.text)
+        import time
+        for _ in range(50):
+            if calls:
+                break
+            time.sleep(0.02)
+        assert calls == [False], calls
+    finally:
+        main.winsetup.uninstall, main._stop = old_u, old_s
+
+
 if __name__ == "__main__":
     for k, fn in list(globals().items()):
         if k.startswith("test_"):

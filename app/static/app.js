@@ -556,7 +556,7 @@ async function settingsDlg() {
       const un = sec("Deinstaliraj");
       srow(un, s.installed ? "Ukloni Košnicu Laser sa računara" : "Ukloni prečice i upise u Windows", btn("Deinstaliraj", async () => {
         if (!(await vd.confirm(s.installed ? "Košnica Laser će biti uklonjena sa računara. Tvoji .rd fajlovi ostaju." : "Prečice i upisi u Windows biće uklonjeni; folder app ostaje.", { ok: "Deinstaliraj", danger: true }))) return;
-        await api("/api/uninstall", { body: {} });
+        await safe(() => api("/api/uninstall", { body: {} }));   // an error is shown, not lost (QA 05.12 L12)
       }, "btn danger"));
     };
     draw(); vsn.layout(body);
