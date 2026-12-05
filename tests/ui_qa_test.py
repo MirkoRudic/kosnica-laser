@@ -42,7 +42,32 @@ def test_l1_power_out_of_range(page, url):
     assert page.is_disabled("#bSave")
 
 
-TESTS = [test_l1_power_out_of_range]
+def test_k2_undo_in_panel(page, url):
+    """K2: Ctrl+Z while the Panel is open - the Panel showed the old job and Sačuvaj wrote another one."""
+    fresh(page, url)
+    page.click("#aRect"); page.click("#aCircle")
+    page.click("#modes button[data-mode=panel]")
+    page.wait_for_selector("#pLayers .play")
+    page.fill("#fname", "POTVRDA")
+    big = page.evaluate("panelData.bytes")
+    page.click("#panelCanvas")                         # focus out of the name field
+    page.keyboard.press("Control+z")
+    page.wait_for_function(f"panelData && panelData.bytes !== {big}", timeout=20000)
+    shown = page.evaluate("panelData.bytes")
+    assert page.evaluate("S.objects.length") == 1 and page.input_value("#fname") == "POTVRDA"
+    page.click("#bSave"); page.wait_for_selector(".vd-overlay")
+    path = page.inner_text(".vd-overlay .vd-text") if page.locator(".vd-overlay .vd-text").count() else page.inner_text(".vd-overlay")
+    page.keyboard.press("Escape")
+    f = ROOT / "data" / "izlaz" / "POTVRDA.rd"
+    assert "POTVRDA.rd" in path, path
+    assert f.stat().st_size == shown, (f.stat().st_size, shown, big)
+    # the Undo button too, and Ponovi
+    page.keyboard.press("Control+y")
+    page.wait_for_function(f"panelData && panelData.bytes === {big}", timeout=20000)
+    f.unlink(missing_ok=True)
+
+
+TESTS = [test_l1_power_out_of_range, test_k2_undo_in_panel]
 
 
 def main():

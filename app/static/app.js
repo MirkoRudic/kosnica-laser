@@ -62,15 +62,16 @@ const snap = () => JSON.stringify(S);
 function commit() {                          // call before a change: one step for Poništi
   undo.push(snap()); if (undo.length > 200) undo.shift(); redo = [];
 }
-function changed() { save(); render(); }
+function changed() { save(); render(); if (mode === "panel") showPanel(); }   // QA 05.12 K2: the Panel always shows the current job
 function save() {
   try { localStorage.setItem(STORE, JSON.stringify({ S, exported })); } catch (e) { /* storage full or blocked: work stays in memory */ }
   api("/api/dirty", { body: { dirty: dirty() } }).catch(() => {});
 }
 const jobJson = () => JSON.stringify({ sheet: S.sheet, mirror: S.mirror, layers: S.layers, objects: S.objects });
 const dirty = () => S.objects.length > 0 && exported !== jobJson();
-function doUndo() { if (!undo.length) return; redo.push(snap()); S = JSON.parse(undo.pop()); if (!cur()) sel = null; changed(); }
-function doRedo() { if (!redo.length) return; undo.push(snap()); S = JSON.parse(redo.pop()); if (!cur()) sel = null; changed(); }
+// the file name is not a drawing step: Poništi keeps the name typed on the Panel (QA 05.12 K2)
+function doUndo() { if (!undo.length) return; redo.push(snap()); const fn = S.fname; S = JSON.parse(undo.pop()); S.fname = fn; if (!cur()) sel = null; changed(); }
+function doRedo() { if (!redo.length) return; undo.push(snap()); const fn = S.fname; S = JSON.parse(redo.pop()); S.fname = fn; if (!cur()) sel = null; changed(); }
 
 // ---------- adding ----------
 function place(o) {                           // new object in the middle of the sheet, fitting inside
@@ -395,19 +396,25 @@ $("#bMaterial").onclick = (ev) => {
 
 // ---------- panel and export ----------
 let panelData = null;
+let panelJob = null;     // the job the Panel shows: Sačuvaj writes exactly this one (QA 05.12 K2)
+let panelSeq = 0;
 async function showPanel() {
+  const seq = ++panelSeq, job = jobJson();
   const c = checks();
   $("#pName").textContent = (S.fname || "") + ".rd";
   $("#fname").value = S.fname || ""; $("#fnLen").textContent = `${(S.fname || "").length}/8`;
   $("#pSize").textContent = `${formatNumber(S.sheet.w, 1)} × ${formatNumber(S.sheet.h, 1)}`;
   $("#pLayers").innerHTML = ""; $("#pInfo").textContent = "";
-  panelData = null; drawPanel();
+  panelData = null; panelJob = null; drawPanel();
   $("#bSave").disabled = true;
   if (!c.ok) return;
   $("#pInfo").textContent = "Pravim fajl…";
+  let d;
   try {
-    panelData = await api("/api/panel", { body: { job: JSON.parse(jobJson()) } });
-  } catch (e) { $("#pInfo").textContent = e.message; return; }
+    d = await api("/api/panel", { body: { job: JSON.parse(job) } });
+  } catch (e) { if (seq === panelSeq) $("#pInfo").textContent = e.message; return; }
+  if (seq !== panelSeq) return;                 // a newer change is being drawn
+  panelData = d; panelJob = job;
   const box = $("#pLayers");
   box.innerHTML = `<div class="play">${panelData.layers.map((L) => `<span class="muted">${String(L.no).padStart(2, "0")}</span><span class="sw" style="background:${L.color}"></span>
     <span>${esc(L.name)}</span><span class="muted">${formatNumber(L.speed, 1)} · ${formatNumber(L.power, 0)}%</span>`).join("")}</div>`;
@@ -439,10 +446,12 @@ $("#fname").oninput = (e) => {
 };
 async function exportRd() {
   if (!S.fname) { await vd.message("Ime fajla: do 8 slova i brojeva."); return; }
+  const job = panelJob;
+  if (!job || job !== jobJson()) { showPanel(); return; }      // the Panel is not the current job yet: draw it first
   $("#bSave").disabled = true;
   try {
-    const r = await safe(() => api("/api/export", { body: { job: JSON.parse(jobJson()), name: S.fname } }));
-    if (r && r.ok) { exported = jobJson(); save(); await vd.message(`Sačuvano:\n${r.path}`); }
+    const r = await safe(() => api("/api/export", { body: { job: JSON.parse(job), name: S.fname } }));
+    if (r && r.ok) { exported = job; save(); await vd.message(`Sačuvano:\n${r.path}`); }
   } finally { $("#bSave").disabled = false; }
 }
 $("#bSave").onclick = exportRd;
