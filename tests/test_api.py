@@ -102,6 +102,15 @@ def test_update_local_full_names():
         assert r["ok"] and r["local"] == ["app/version.py"], r
 
 
+def test_launcher_allows_foreground_before_show():
+    """appwindow 1.4 (P3): the second start passes the focus right to the running app before /api/show."""
+    src = (ROOT / "KosnicaLaser.pyw").read_text(encoding="utf-8")
+    assert '"VAJB appwindow 1.4' in (ROOT / "app" / "appwindow.py").read_text(encoding="utf-8")[:40] or \
+        (ROOT / "app" / "appwindow.py").read_text(encoding="utf-8").startswith('"""VAJB appwindow 1.4')
+    a, b = src.find("appwindow.allow_foreground(h.get(\"pid\"))"), src.find('post("api/show")')
+    assert 0 < a < b, (a, b)
+
+
 if __name__ == "__main__":
     for k, fn in list(globals().items()):
         if k.startswith("test_"):

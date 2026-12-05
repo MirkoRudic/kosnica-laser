@@ -347,6 +347,13 @@ def main():
     h = health()
     if h:
         if "--tiho" not in flags:
+            # Windows gave this start (double click) the right to take focus: pass it to the running app,
+            # otherwise its window opens behind the current one (appwindow 1.4, PDFactory 4.12.2026)
+            try:
+                import appwindow
+                appwindow.allow_foreground(h.get("pid"))
+            except Exception:
+                log.exception("allow foreground")
             try:
                 shown = post("api/show").get("ok")       # own window (appwindow) of the running app
             except Exception:
