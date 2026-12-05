@@ -13,8 +13,15 @@ function formatNumber(v, dec = 1) {
   const [i, d] = s.split(".");
   return i.replace(/\B(?=(\d{3})+(?!\d))/g, ".") + (d ? "," + d : "");
 }
-const parseNum = (s) => { const v = parseFloat(String(s).replace(/\./g, "").replace(",", ".")); return isNaN(v) ? null : v; };
-const parseDec = (s) => { const v = parseFloat(String(s).replace(",", ".")); return isNaN(v) ? null : v; };
+// the one reader for what formatNumber writes (T3): "1.300" = 1300, "1.400,5" = 1400,5; a dot that is not a
+// thousands group is a decimal point ("0.08", "1.5") - QA 05.12 K3: "1.300" was read as 1,3
+function parseNum(s) {
+  let t = String(s).trim().replace(/\s/g, "");
+  if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");
+  else if (/^-?[1-9]\d{0,2}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, "");
+  const v = parseFloat(t);
+  return isNaN(v) ? null : v;
+}
 const icon = (n) => `<svg class="icon"><use href="#i-${n}"/></svg>`;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -245,7 +252,7 @@ function row(label, control, forId) {
 function numInput(val, dec, onSet, label) {
   const i = document.createElement("input"); i.className = "num"; i.inputMode = "decimal"; i.value = formatNumber(val, dec);
   if (label) i.setAttribute("aria-label", label);
-  i.onchange = () => { const v = parseDec(i.value); if (v === null) { i.value = formatNumber(val, dec); return; } commit(); onSet(v); changed(); };
+  i.onchange = () => { const v = parseNum(i.value); if (v === null) { i.value = formatNumber(val, dec); return; } commit(); onSet(v); changed(); };
   return i;
 }
 function segCtl(opts, value, onSet) {
@@ -320,7 +327,7 @@ function renderLayers() {
       if (!valueOk(key, L[key]) && used.has(L.id) && L.output) i.className = "miss";
       i.setAttribute("aria-label", `${L.name}: ${label}`);
       i.onchange = async () => {
-        const v = parseDec(i.value);
+        const v = parseNum(i.value);
         if (v !== null && !valueOk(key, v)) {            // QA 05.12 L1: 150 % was written to the file as 50 %
           i.value = L[key] === null ? "" : formatNumber(L[key], dec);
           await vd.message(key === "power" ? "Snaga: od 0 do 100 %." : key === "speed" ? "Brzina mora biti veća od 0." : "Razmak linija mora biti veći od 0.");
@@ -381,8 +388,8 @@ function duplicate() {
 }
 function nudge(dx, dy) { const o = cur(); if (!o) return; commit(); o.x = +(o.x + dx).toFixed(2); o.y = +(o.y + dy).toFixed(2); changed(); }
 
-$("#sheetW").onchange = (e) => { const v = parseDec(e.target.value); if (!v || v <= 0) return render(); commit(); S.sheet.w = v; changed(); };
-$("#sheetH").onchange = (e) => { const v = parseDec(e.target.value); if (!v || v <= 0) return render(); commit(); S.sheet.h = v; changed(); };
+$("#sheetW").onchange = (e) => { const v = parseNum(e.target.value); if (!v || v <= 0) return render(); commit(); S.sheet.w = v; changed(); };
+$("#sheetH").onchange = (e) => { const v = parseNum(e.target.value); if (!v || v <= 0) return render(); commit(); S.sheet.h = v; changed(); };
 $("#mirror").onchange = (e) => { commit(); S.mirror = e.target.checked; changed(); };
 $("#bMaterial").onclick = (ev) => {
   const r = ev.currentTarget.getBoundingClientRect();

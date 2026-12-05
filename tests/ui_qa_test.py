@@ -67,7 +67,26 @@ def test_k2_undo_in_panel(page, url):
     f.unlink(missing_ok=True)
 
 
-TESTS = [test_l1_power_out_of_range, test_k2_undo_in_panel]
+def test_k3_thousands_dot(page, url):
+    """K3: the field shows 1400 as "1.400"; changed to "1.300" it was read as 1,3 mm (sheet, speed)."""
+    fresh(page, url)
+    for v in (1300, 1400.5, 0.08, 297, 12345.6, -20):
+        assert page.evaluate(f"parseNum(formatNumber({v}, 3))") == v, v
+    for txt, v in (("1.300", 1300), ("1.400,5", 1400.5), ("0,08", 0.08), ("0.08", 0.08), ("1.5", 1.5), ("1,5", 1.5),
+                   ("12.345.678", 12345678), ("0.080", 0.08), ("abc", None)):
+        assert page.evaluate(f"parseNum({txt!r})") == v, (txt, page.evaluate(f"parseNum({txt!r})"))
+    page.fill("#sheetW", "1.400"); page.keyboard.press("Enter"); page.wait_for_timeout(100)
+    assert page.input_value("#sheetW") == "1.400" and page.evaluate("S.sheet.w") == 1400
+    page.fill("#sheetW", "1.300"); page.keyboard.press("Enter"); page.wait_for_timeout(100)
+    assert page.evaluate("S.sheet.w") == 1300, page.evaluate("S.sheet.w")
+    page.click("#aRect")
+    page.fill("input[aria-label='Sečenje: mm/s']", "1.200"); page.keyboard.press("Enter"); page.wait_for_timeout(100)
+    assert layer(page, "sec")["speed"] == 1200
+    page.fill("input[aria-label='Širina']", "1.000"); page.keyboard.press("Enter"); page.wait_for_timeout(100)
+    assert page.evaluate("S.objects[0].w") == 1000
+
+
+TESTS = [test_l1_power_out_of_range, test_k2_undo_in_panel, test_k3_thousands_dot]
 
 
 def main():
