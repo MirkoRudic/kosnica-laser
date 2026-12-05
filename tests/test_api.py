@@ -83,6 +83,25 @@ def test_localguard_foreign_page():
     assert C.get("/health").status_code == 200
 
 
+def test_update_local_full_names():
+    """update 1.5: locally changed files keep their full name (1.4 cut the first letter)."""
+    import subprocess, tempfile
+    import update
+    old = update.APP_DIR
+    with tempfile.TemporaryDirectory() as t:
+        t = Path(t); g = lambda *a, cwd: subprocess.run(["git", *a], cwd=cwd, capture_output=True, check=True)
+        g("init", "-q", "--bare", "o.git", cwd=t); g("clone", "-q", "o.git", "w", cwd=t)
+        w = t / "w"; (w / "app").mkdir(); (w / "app" / "version.py").write_text('VERSION = "1.0"\n')
+        g("add", ".", cwd=w); g("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "x", cwd=w); g("push", "-q", "origin", "HEAD", cwd=w)
+        (w / "app" / "version.py").write_text('VERSION = "1.1"\n')
+        try:
+            update.init(w, version_file="app/version.py")
+            r = update.check()
+        finally:
+            update.APP_DIR = old
+        assert r["ok"] and r["local"] == ["app/version.py"], r
+
+
 if __name__ == "__main__":
     for k, fn in list(globals().items()):
         if k.startswith("test_"):
