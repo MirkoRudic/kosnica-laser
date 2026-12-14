@@ -1,6 +1,7 @@
 # STATUS — Košnica Laser
 
 **0.1.0 (4.12.2026)** — prva verzija, napravljena u oblaku, nije pokretana na Windows-u.
+**0.1.2 (14.12.2026)** — Instalacija git kopije po P14: `Install Kosnica Laser.vbs` + `install.pyw` (modul `moduli/install/`) (opšti modul napravljen iz ovog; popravljeno `ZatvoriHandle` → `CloseHandle`, zbog čega drugi dvoklik nije dovodio prozor instalacije napred). Nije pokretano na Windows-u (ne znam da li radi dok Mirko ne proba).
 
 Radi (testovi u oblaku): uvoz slike/SVG, tekst, oblici, slojevi, materijali, Prag/Dithering, Poništi/Ponovi, pregled panela iz `.rd`, izvoz `.rd` (isti bajtovi kao proveren pisač), Podešavanja, dnevnik.
 

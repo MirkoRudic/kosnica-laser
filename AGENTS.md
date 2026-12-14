@@ -26,7 +26,7 @@ Port **8803**, folder na računaru u radionici `Desktop\VAJB\kosnica-laser`, rep
 - Ime fajla do 8 znakova bez kvačica (panel; „File is not exist“ sa „č“ u putanji).
 
 ## Izuzeci od pravila
-- P8 (installer) još nije napravljen — app se za sada pokreće iz git kopije (`Install Kosnica Laser.vbs`).
+- P8 (installer) još nije napravljen — app se za sada pokreće iz git kopije, instalacija po P14 (`Install Kosnica Laser.vbs` + `install.pyw` iz `moduli/install/`).
 
 ## Testovi
 `python tests/test_core.py` (jezgro, zlatni fajl), `python tests/ui_test.py` (Playwright, svoj server: dodavanje, Poništi/Ponovi, Prag, prevlačenje, Panel, čuvanje, Podešavanja, dnevnik, Ugasi, osvežavanje, uzak prozor; slike u `data/ui_shots`).

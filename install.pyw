@@ -1,8 +1,13 @@
-"""Košnica Laser - instalacija with a progress window ("Install Kosnica Laser.vbs" starts it with the system Python).
+"""VAJB install 1.0 - first install of a git copy (RULES.md P14). Based on Košnica Laser install.pyw 0.1.1.
 
-Steps: .venv -> packages -> KosnicaLaser.pyw --instaliraj (shortcut on the desktop) and the app opens. A second double click while setup runs only brings this window to the front.
-Output of every step goes to data/logs/install.log (appended).
+Copy install.pyw and "Install App.vbs" into the app root (cp, not rewrite), rename the vbs to "Install <App>.vbs"
+and set the four constants below. "Install <App>.vbs" finds or installs Python and starts this file.
+
+Steps: .venv -> packages (requirements.txt) -> Desktop shortcut -> the app opens. Progress in a small window;
+everything goes to data/logs/install.log. A second double click while setup runs only brings the window to the front.
+The launcher keeps refreshing the shortcut at every start (P1); this one is only so that it exists after install.
 """
+import ctypes
 import os
 import subprocess
 import sys
@@ -11,6 +16,12 @@ import time
 import tkinter as tk
 from pathlib import Path
 from tkinter import ttk
+
+NAME = "Košnica Laser"                 # app name: window title, shortcut name
+LAUNCHER = "KosnicaLaser.pyw"          # .pyw (run with .venv pythonw) or .vbs (run with wscript)
+ICON = "assets/kosnica_laser.ico"      # icon of the shortcut and of this window
+ARGS = ["--instaliraj"]                # extra arguments for the first start (e.g. ["--instaliraj"])
+BEFORE = []                            # commands before pip, errors ignored (e.g. [["taskkill", "/im", "go2rtc.exe", "/f"]])
 
 APP = Path(__file__).resolve().parent
 LOGS = APP / "data" / "logs"
@@ -21,7 +32,7 @@ VENV = APP / ".venv"
 PY = VENV / "Scripts" / "python.exe"
 PYW = VENV / "Scripts" / "pythonw.exe"
 NOWIN = 0x08000000
-TITLE = "Košnica Laser - instalacija"
+TITLE = f"{NAME} - instalacija"
 BG, FG, MUTED, ACCENT, RED = "#121316", "#e8e9eb", "#9a9ea6", "#d9a441", "#e5484d"
 
 
@@ -35,7 +46,6 @@ def other_running() -> bool:
     if not LOCK.exists():
         return False
     try:
-        import ctypes
         pid = int(LOCK.read_text().strip())
         k = ctypes.windll.kernel32
         h = k.OpenProcess(0x1000, False, pid)
@@ -43,20 +53,19 @@ def other_running() -> bool:
             return False
         code = ctypes.c_ulong()
         k.GetExitCodeProcess(h, ctypes.byref(code))
-        k.ZatvoriHandle(h)
-        if code.value != 259:
+        k.CloseHandle(h)
+        if code.value != 259:  # STILL_ACTIVE
             return False
-        u = ctypes.windll.user32
-        w = u.FindWindowW(None, TITLE)
+        w = ctypes.windll.user32.FindWindowW(None, TITLE)
         if w:
-            u.ShowWindow(w, 9)
-            u.SetForegroundWindow(w)
+            ctypes.windll.user32.ShowWindow(w, 9)
+            ctypes.windll.user32.SetForegroundWindow(w)
         return True
-    except Exception:
-        return False
+    except (OSError, ValueError, AttributeError):
+        return False  # stale or unreadable lock: install anyway
 
 
-def run(cmd, status):
+def run(cmd, status=None):
     log("$ " + " ".join(str(c) for c in cmd))
     p = subprocess.Popen([str(c) for c in cmd], cwd=APP, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                          text=True, encoding="utf-8", errors="replace", creationflags=NOWIN)
@@ -64,10 +73,40 @@ def run(cmd, status):
         for line in p.stdout:
             f.write(line)
             t = line.strip()
-            if t.startswith(("Collecting", "Downloading", "Installing collected")):
-                status(t.replace("Collecting", "Downloading").replace("Downloading", "Preuzimam")
+            if status and t.startswith(("Collecting", "Downloading", "Installing collected")):
+                status(t.replace("Collecting", "Preuzimam").replace("Downloading", "Preuzimam")
                        .replace("Installing collected packages:", "Instaliram:")[:70])
     return p.wait()
+
+
+def desktop() -> Path:
+    """Real Desktop folder (also when OneDrive moved it)."""
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER,
+                            r"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders") as k:
+            return Path(os.path.expandvars(winreg.QueryValueEx(k, "Desktop")[0]))
+    except (OSError, ImportError):
+        return Path.home() / "Desktop"
+
+
+def target():
+    """(program, arguments) that start the app without a console window."""
+    if LAUNCHER.lower().endswith(".vbs"):
+        return "wscript.exe", [str(APP / LAUNCHER)]
+    return str(PYW), [str(APP / LAUNCHER)]
+
+
+def shortcut():
+    exe, args = target()
+    q = lambda s: str(s).replace("'", "''")
+    ps = (f"$s = (New-Object -ComObject WScript.Shell).CreateShortcut('{q(desktop() / (NAME + '.lnk'))}')\n"
+          f"$s.TargetPath = '{q(exe)}'\n"
+          f"$s.Arguments = '{q(' '.join(chr(34) + a + chr(34) for a in args))}'\n"
+          f"$s.WorkingDirectory = '{q(APP)}'\n"
+          f"$s.IconLocation = '{q(APP / ICON)}, 0'\n"
+          f"$s.Description = '{q(NAME)}'\n$s.Save()\n")
+    return run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps]) == 0
 
 
 class Win:
@@ -77,8 +116,8 @@ class Win:
         self.r.configure(bg=BG)
         self.r.resizable(False, False)
         try:
-            self.r.iconbitmap(str(APP / "assets" / "kosnica_laser.ico"))
-        except Exception:
+            self.r.iconbitmap(str(APP / ICON))
+        except tk.TclError:
             pass  # no icon is only cosmetic: setup goes on
         w, h = 460, 190
         self.r.geometry(f"{w}x{h}+{(self.r.winfo_screenwidth() - w) // 2}+{(self.r.winfo_screenheight() - h) // 2}")
@@ -86,7 +125,7 @@ class Win:
         st.theme_use("clam")
         st.configure("A.Horizontal.TProgressbar", troughcolor="#2a2d33", background=ACCENT, bordercolor=BG,
                      lightcolor=ACCENT, darkcolor=ACCENT)
-        tk.Label(self.r, text="Košnica Laser", bg=BG, fg=FG, font=("Segoe UI Semibold", 15)).pack(pady=(26, 6))
+        tk.Label(self.r, text=NAME, bg=BG, fg=FG, font=("Segoe UI Semibold", 15)).pack(pady=(26, 6))
         self.msg = tk.Label(self.r, text="Priprema…", bg=BG, fg=MUTED, font=("Segoe UI", 10), wraplength=400)
         self.msg.pack()
         self.bar = ttk.Progressbar(self.r, style="A.Horizontal.TProgressbar", length=400, maximum=100)
@@ -116,7 +155,9 @@ class Win:
 
 def work(w: Win):
     try:
-        log("=== instalacija ===")
+        log(f"=== instalacija {NAME} ===")
+        for cmd in BEFORE:
+            run(cmd)
         if not PY.exists():
             w.status("Pravim Python okruženje…", 5)
             w.busy()
@@ -125,16 +166,19 @@ def work(w: Win):
                 return w.fail("Python okruženje nije napravljeno.")
         w.status("Instaliram pakete (prvi put 1–3 minuta)…", 20)
         w.busy()
-        run([PY, "-m", "pip", "install", "--upgrade", "pip", "-q"], w.status)
-        if run([PY, "-m", "pip", "install", "-r", APP / "requirements.txt"], w.status):
+        run([PY, "-m", "pip", "install", "--disable-pip-version-check", "--upgrade", "pip", "-q"], w.status)
+        if run([PY, "-m", "pip", "install", "--disable-pip-version-check", "-r", APP / "requirements.txt"], w.status):
             return w.fail("Paketi nisu instalirani. Pošalji dnevnik Claude-u.")
         w.status("Prečica na radnoj površini…", 95)
-        subprocess.Popen([str(PYW), str(APP / "KosnicaLaser.pyw"), "--instaliraj"], cwd=APP)
-        log("KosnicaLaser.pyw --instaliraj started")
-        w.status("Gotovo. Košnica Laser se otvara.", 100, ACCENT)
+        if not shortcut():
+            log("shortcut FAILED (the launcher tries again at start)")
+        exe, args = target()
+        subprocess.Popen([exe, *args, *ARGS], cwd=APP)
+        log(f"started {LAUNCHER} {' '.join(ARGS)}")
+        w.status(f"Gotovo. {NAME} se otvara.", 100, ACCENT)
         time.sleep(2.5)
         w.r.after(0, w.r.destroy)
-    except Exception as e:
+    except Exception as e:  # any failure must reach the window and the log, not die silently in the thread
         log(f"ERROR {e!r}")
         w.fail("Instalacija nije uspela. Pošalji dnevnik Claude-u.")
 
