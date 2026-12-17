@@ -10,7 +10,7 @@ body { display: flex; flex-direction: column; min-height: 100vh; overflow-y: hid
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 0 14px; box-sizing: border-box;
   border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); cursor: pointer; white-space: nowrap; }
 .btn:hover:not(:disabled) { border-color: color-mix(in srgb, var(--text) 30%, var(--border)); background: color-mix(in srgb, var(--text) 5%, var(--surface)); }
-.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:active:not(:disabled) { transform: scale(.97); }   /* UI36: pritisnuto dugme 97 % */
 .btn:disabled { opacity: .45; cursor: default; }
 .btn.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
 .btn.primary:hover:not(:disabled) { background: color-mix(in srgb, #fff 15%, var(--accent)); }
