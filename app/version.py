@@ -2,7 +2,7 @@
 from pathlib import Path
 
 APP_NAME = "Košnica Laser"
-VERSION = "0.1.2"
+VERSION = "0.1.3"
 _GIT = Path(__file__).resolve().parent
 
 

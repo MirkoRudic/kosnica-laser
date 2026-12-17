@@ -2,6 +2,7 @@
 
 **0.1.0 (4.12.2026)** — prva verzija, napravljena u oblaku, nije pokretana na Windows-u.
 **0.1.2 (14.12.2026)** — Instalacija git kopije po P14: `Install Kosnica Laser.vbs` + `install.pyw` (modul `moduli/install/`) (opšti modul napravljen iz ovog; popravljeno `ZatvoriHandle` → `CloseHandle`, zbog čega drugi dvoklik nije dovodio prozor instalacije napred). Nije pokretano na Windows-u (ne znam da li radi dok Mirko ne proba).
+**0.1.3 (17.12.2026, grana `ui33-37`)** — RULES_UI UI33–UI37: base.css 1.10 (slojevi `--raised`, krive, smanjen pokret, UI27), pill.js (Dizajn/Panel), hold.js (brisanje dnevnika), prekidač se izduži pa sleti, dnevnik ostaje za obeležavanje. Proba u Chrome-u (Linux), `ui_test.py` prolazi; na Windows-u nije provereno.
 
 Radi (testovi u oblaku): uvoz slike/SVG, tekst, oblici, slojevi, materijali, Prag/Dithering, Poništi/Ponovi, pregled panela iz `.rd`, izvoz `.rd` (isti bajtovi kao proveren pisač), Podešavanja, dnevnik.
 

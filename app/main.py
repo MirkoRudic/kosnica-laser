@@ -80,7 +80,7 @@ def _hash(p: Path) -> str:
     return hashlib.md5(p.read_bytes()).hexdigest()[:8]
 
 
-STATIC = ("base.css", "app.css", "dialog.js", "settingsnav.js", "version.js", "appwindow.js", "app.js")
+STATIC = ("base.css", "app.css", "dialog.js", "settingsnav.js", "version.js", "appwindow.js", "hold.js", "pill.js", "app.js")
 
 
 @app.get("/", response_class=HTMLResponse)

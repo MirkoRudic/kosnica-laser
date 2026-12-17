@@ -28,7 +28,7 @@ Jedno mesto za rad sa laserom u radionici Ožiljak: uneseš sliku, SVG, tekst il
 - Sačuvaj .rd → Windows „Sačuvaj kao“ (počinje u poslednjem folderu) → poruka sa putanjom.
 
 ### Podešavanja
-Izgled (tema), Prozor (ostani pored sata), Dnevnik, O programu, Verzija (Proveri / Ažuriraj odmah), Deinstaliraj.
+Izgled (tema), Prozor (ostani pored sata), Dnevnik (brisanje starijih od 30 dana držanjem dugmeta ~1 s, bez potvrde), O programu, Verzija (Proveri / Ažuriraj odmah), Deinstaliraj.
 
 ### Rad se ne gubi
 Posao se čuva stalno; zatvoren prozor ili restart vraća sve. Posle gašenja (Ugasi ili X) počinje prazno.

@@ -445,6 +445,7 @@ function setMode(m) {
   if (m === "panel") showPanel(); else render();
 }
 for (const b of document.querySelectorAll("#modes button")) b.onclick = () => setMode(b.dataset.mode);
+vpill(document.getElementById("modes"));   // UI33: the highlight slides between Dizajn / Panel
 
 // ---------- buttons, keys ----------
 const pickFile = (id) => { const i = $(id); i.value = ""; i.click(); };
@@ -495,7 +496,8 @@ function modal(title, build, opts = {}) {
     if (opts.onOpen) opts.onOpen(card.querySelector(".body"));
   });
 }
-const tgl = (on, fn) => { const b = document.createElement("button"); b.className = "tgl" + (on ? " on" : ""); b.setAttribute("aria-label", "Uključeno"); b.onclick = fn; return b; };
+const tgl = (on, fn) => { const b = document.createElement("button"); b.className = "tgl" + (on ? " on" : ""); b.setAttribute("aria-label", "Uključeno");
+  b.onclick = () => { b.classList.toggle("on"); setTimeout(fn, 240); }; return b; };   // UI33: knob lands before the redraw
 const srow = (parent, label, ctl) => { const r = document.createElement("div"); r.className = "set-row"; r.innerHTML = `<span>${label}</span>`; r.appendChild(ctl); parent.appendChild(r); };
 const btn = (html, fn, cls = "btn") => { const b = document.createElement("button"); b.className = cls; b.innerHTML = html; b.onclick = fn; return b; };
 
@@ -517,10 +519,10 @@ async function settingsDlg() {
       srow(w, "Ostani pored sata kad se zatvori", tgl(s.close_to_tray, async () => { s = await api("/api/settings", { body: { close_to_tray: !s.close_to_tray } }); draw(); }));
       const lg = sec("Dnevnik");
       srow(lg, `Veličina: ${formatNumber(s.log_mb, 1)} MB`, btn(icon("list") + "Prikaži dnevnik", logDlg));
-      srow(lg, "", btn("Obriši starije od 30 dana", async () => {
-        if (!(await vd.confirm("Obrisati zapise starije od 30 dana?", { ok: "Obriši", danger: true }))) return;
-        await api("/api/log/delete", { body: { days: 30 } }); s = await api("/api/settings"); draw();
-      }));
+      const ld = btn("Drži za brisanje starijih od 30 dana", null);       // UI33: nepovratno → držanje ~1 s umesto potvrde
+      ld.classList.add("danger-txt");
+      vhold(ld, async () => { await api("/api/log/delete", { body: { days: 30 } }); s = await api("/api/settings"); draw(); });
+      srow(lg, "", ld);
       const ab = sec("O programu");
       ab.innerHTML = `<div class="about"><p>Košnica Laser pravi fajlove za CO2 laser sa Ruida kontrolerom (.rd): slike, SVG, tekst i oblici idu u slojeve
         gravure i sečenja. Mali lokalni server (127.0.0.1) radi obradu, ovaj prozor je samo prikaz.</p>

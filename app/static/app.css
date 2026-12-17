@@ -14,6 +14,7 @@ body { display: flex; flex-direction: column; min-height: 100vh; overflow-y: hid
 .btn:disabled { opacity: .45; cursor: default; }
 .btn.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
 .btn.primary:hover:not(:disabled) { background: color-mix(in srgb, #fff 15%, var(--accent)); }
+.danger-txt { color: var(--danger); }
 .btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
 .btn.ib { width: 36px; padding: 0; }
 .btn.sel { height: 34px; padding: 0 10px; }
@@ -95,11 +96,15 @@ input.txt { width: 100%; box-sizing: border-box; height: 36px; }
 .dlg { width: min(760px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); text-align: left; display: flex; flex-direction: column; gap: 14px; }
 .dlg h3 { margin: 0; font-size: 16px; }
 .dlg .foot { display: flex; justify-content: flex-end; gap: 12px; }
-.log-box { height: 50vh; overflow: auto; font: 12px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere;
+.log-box { user-select: text; height: 50vh; overflow: auto; font: 12px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere;
   background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 10px 10px; }
 .set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
 .tgl { width: 42px; height: 24px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); position: relative; cursor: pointer; padding: 0; }
-.tgl::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: left .15s; }
+.tgl::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 8px; background: var(--muted);
+  transition: left var(--t) var(--ease-out), width var(--t) var(--ease-out); }   /* UI33: stretches while pressed, lands round */
+.tgl:active { transform: none; }
+.tgl:active::after { width: 22px; }
+.tgl.on:active::after { left: 15px; }
 .tgl.on { background: var(--accent); border-color: var(--accent); }
 .tgl.on::after { left: 21px; background: var(--accent-text); }
 .about p { margin: 0 0 10px; color: var(--muted); }
